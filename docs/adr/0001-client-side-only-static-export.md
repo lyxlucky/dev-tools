@@ -1,0 +1,3 @@
+# 0001 — Client-side only, static export
+
+All Tools run entirely in the browser; the site is built as a static export (Next.js `output: 'export'`) and served from Vercel's CDN with **no API routes or server compute**. We chose this over a hybrid or server-side model because every v1 Tool is a pure text transform, so doing the work client-side gives a strong privacy story ("your data never leaves your browser"), zero compute cost, and the simplest possible deploy. The trade-off: any future Tool that genuinely needs a server (e.g. fetch-a-remote-URL, verify a JWT against a remote JWKS) will require revisiting this decision and introducing a serverless route.

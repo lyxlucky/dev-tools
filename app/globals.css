@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/* next-themes 用 class 策略：在 <html> 上切换 .dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── 设计 token ───────────────────────── */
+:root {
+  /* 中性色阶 —— 亮色主题（冷调近白 → 近黑） */
+  --bg: #f5f5f6;
+  --surface: #ffffff;
+  --surface-2: #efeff1;
+  --border: #e6e6ea;
+  --border-strong: #d6d6dd;
+  --fg: #16171b;
+  --muted: #5f616b;
+  --faint: #9a9ca6;
+
+  /* 签名强调色 —— 酸性黄绿（chartreuse），只做填充/指示/焦点，绝不做正文 */
+  --accent: #b4dd1e;
+  --accent-fg: #16180a;
+  --accent-soft: rgba(150, 199, 20, 0.16);
+  --ring: #4d7c0f; /* 亮色下可读的焦点环（同色系压暗） */
+
+  /* 语义色 */
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.12);
+  --success: #4d7c0f;
+  --success-soft: rgba(132, 204, 22, 0.15);
+
+  /* 纹理 */
+  --grid-line: rgba(16, 17, 23, 0.045);
+
+  /* 字体栈（next/font 注入的 --font-plex-* 变量在前，中文走系统字体） */
+  --font-sans-stack: var(--font-plex-sans), "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono-stack: var(--font-plex-mono), "SFMono-Regular", "Menlo", "Consolas",
+    "Liberation Mono", "Courier New", monospace;
+
+  --radius: 0.7rem;
+}
+
+.dark {
+  --bg: #0a0b0e;
+  --surface: #121317;
+  --surface-2: #1a1c22;
+  --border: #23252d;
+  --border-strong: #33353f;
+  --fg: #ecedf1;
+  --muted: #8f93a0;
+  --faint: #565a65;
+
+  --accent: #c6f24e;
+  --accent-fg: #0b0d07;
+  --accent-soft: rgba(198, 242, 78, 0.12);
+  --ring: #c6f24e;
+
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.13);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --success: #a3e635;
+  --success-soft: rgba(163, 230, 53, 0.12);
+
+  --grid-line: rgba(255, 255, 255, 0.035);
+}
+
+/* ─────────────────── 映射到 Tailwind 颜色/字体工具 ─────────────────── */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+
+  --radius-lg: var(--radius);
+
+  --animate-rise: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 0.4s ease both;
+}
+
+/* ───────────────────────── 基础样式 ───────────────────────── */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans-stack);
+    font-feature-settings: "cv05", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* 精修滚动条 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--faint);
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* ───────────────────────── 纹理与工具类 ───────────────────────── */
+
+/* 极淡网格背景（用于首页 hero 等处营造氛围） */
+.bg-grid {
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 54px 54px;
+}
+
+/* 径向遮罩，让网格向边缘淡出 */
+.mask-fade {
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+/* 文字省略 */
+.truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 入场动画：上浮淡入 + 纯淡入 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-rise {
+  animation: var(--animate-rise);
+}
+.animate-fade {
+  animation: var(--animate-fade);
+}
+
+/* 移动端抽屉滑入 */
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.animate-drawer {
+  animation: slide-in-left 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* 强调色脉冲（用于“有效”状态的小圆点） */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

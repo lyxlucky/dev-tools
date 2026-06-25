@@ -1,0 +1,3 @@
+# 0002 — Tool Registry as the single source of truth
+
+Every Tool is described by one metadata entry (slug, display name, Category, component) in a central **Tool Registry**; navigation, search, and routing are all derived from it rather than hand-maintained. We chose this over hard-coding each Tool into the nav/routes because we want a focused launch (~8 Tools) that stays cheap to grow — adding a Tool should mean dropping in one folder plus one registry entry, with nav and the ⌘K palette picking it up automatically. The trade-off: a small amount of upfront abstraction (the registry + a generic Tool page shell) before it pays off.
