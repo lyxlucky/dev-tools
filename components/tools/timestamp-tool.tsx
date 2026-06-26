@@ -9,6 +9,7 @@ import {
   TIMEZONE,
   type UnixUnit,
 } from "@/lib/tools/timestamp";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -29,8 +30,10 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export default function TimestampTool() {
-  const [input, setInput] = React.useState("");
-  const [unit, setUnit] = React.useState<UnixUnit>("auto");
+  const [state, setState] = useLocalStorageState("devkit:tool-state:timestamp", {
+    input: "",
+    unit: "auto" as UnixUnit,
+  });
   const [now, setNow] = React.useState<number | null>(null);
 
   React.useEffect(() => {
@@ -39,22 +42,23 @@ export default function TimestampTool() {
     return () => window.clearInterval(id);
   }, []);
 
-  const isNumeric = /^-?\d+$/.test(input.trim());
+  const isNumeric = /^-?\d+$/.test(state.input.trim());
 
   const date = React.useMemo(() => {
-    const s = input.trim();
+    const s = state.input.trim();
     if (!s) return null;
     if (isNumeric) {
       const n = Number(s);
-      const ms = unit === "s" ? n * 1000 : unit === "ms" ? n : Math.abs(n) >= 1e12 ? n : n * 1000;
+      const ms =
+        state.unit === "s" ? n * 1000 : state.unit === "ms" ? n : Math.abs(n) >= 1e12 ? n : n * 1000;
       const d = new Date(ms);
       return isNaN(d.getTime()) ? null : d;
     }
     return parseDateString(s);
-  }, [input, unit, isNumeric]);
+  }, [state.input, state.unit, isNumeric]);
 
   const reps = date ? representations(date) : null;
-  const hasInput = input.trim().length > 0;
+  const hasInput = state.input.trim().length > 0;
 
   return (
     <div className="space-y-4">
@@ -79,7 +83,9 @@ export default function TimestampTool() {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => now !== null && (setUnit("ms"), setInput(String(now)))}
+            onClick={() =>
+              now !== null && setState((current) => ({ ...current, unit: "ms", input: String(now) }))
+            }
           >
             用作输入
           </Button>
@@ -90,15 +96,19 @@ export default function TimestampTool() {
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="flex h-12 flex-1 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 transition-colors focus-within:border-border-strong">
           <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
+            value={state.input}
+            onChange={(e) => setState((current) => ({ ...current, input: e.target.value }))}
             spellCheck={false}
             autoComplete="off"
             placeholder="输入时间戳（如 1716239022）或日期（如 2024-05-20 18:30）"
             className="h-full min-w-0 flex-1 bg-transparent font-mono text-sm text-fg placeholder:text-faint focus:outline-none"
           />
           {hasInput && (
-            <Button size="sm" variant="ghost" onClick={() => setInput("")}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setState((current) => ({ ...current, input: "" }))}
+            >
               清空
             </Button>
           )}
@@ -109,8 +119,8 @@ export default function TimestampTool() {
             { label: "秒", value: "s" },
             { label: "毫秒", value: "ms" },
           ]}
-          value={unit}
-          onChange={setUnit}
+          value={state.unit}
+          onChange={(unit) => setState((current) => ({ ...current, unit }))}
           className={cn(!isNumeric && "pointer-events-none opacity-40")}
         />
       </div>

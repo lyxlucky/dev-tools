@@ -32,11 +32,12 @@
   /* 纹理 */
   --grid-line: rgba(16, 17, 23, 0.045);
 
-  /* 字体栈（next/font 注入的 --font-plex-* 变量在前，中文走系统字体） */
-  --font-sans-stack: var(--font-plex-sans), "PingFang SC", "HarmonyOS Sans SC",
+  /* 字体栈：优先使用本机 IBM Plex，静态构建不依赖远程字体下载。 */
+  --font-sans-stack: var(--font-plex-sans, "IBM Plex Sans"), "PingFang SC", "HarmonyOS Sans SC",
     "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", system-ui, sans-serif;
-  --font-mono-stack: var(--font-plex-mono), "SFMono-Regular", "Menlo", "Consolas",
-    "Liberation Mono", "Courier New", monospace;
+  --font-mono-default: var(--font-plex-mono, "IBM Plex Mono"), "SFMono-Regular", "Menlo",
+    "Consolas", "Liberation Mono", "Courier New", monospace;
+  --font-mono-stack: var(--font-mono-user, var(--font-mono-default));
 
   --radius: 0.7rem;
 }
@@ -224,6 +225,56 @@
 }
 .pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.prose-lite h1,
+.prose-lite h2,
+.prose-lite h3 {
+  margin: 0 0 0.7rem;
+  color: var(--fg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.prose-lite h1 {
+  font-size: 1.5rem;
+}
+.prose-lite h2 {
+  font-size: 1.25rem;
+}
+.prose-lite h3 {
+  font-size: 1.05rem;
+}
+.prose-lite p,
+.prose-lite ul,
+.prose-lite pre {
+  margin: 0 0 0.85rem;
+}
+.prose-lite ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.prose-lite code {
+  border-radius: 0.3rem;
+  background: var(--surface-2);
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font-mono-stack);
+  font-size: 0.88em;
+}
+.prose-lite pre {
+  overflow: auto;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 0.8rem;
+}
+.prose-lite pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-lite a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 @media (prefers-reduced-motion: reduce) {

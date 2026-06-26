@@ -10,6 +10,7 @@ import {
   REGEX_SAMPLE,
   type RegexMatch,
 } from "@/lib/tools/regex";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { Panel, PanelHeader, CodeTextarea } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, Callout } from "@/components/ui/feedback";
@@ -46,24 +47,29 @@ function Highlighted({ text, matches }: { text: string; matches: RegexMatch[] })
 }
 
 export default function RegexTester() {
-  const [pattern, setPattern] = React.useState("");
-  const [text, setText] = React.useState("");
-  const [flags, setFlags] = React.useState<Record<string, boolean>>({ g: true });
+  const [state, setState] = useLocalStorageState("devkit:tool-state:regex", {
+    pattern: "",
+    text: "",
+    flags: { g: true } as Record<string, boolean>,
+  });
   const [showCheat, setShowCheat] = React.useState(false);
 
-  const flagStr = REGEX_FLAGS.filter((f) => flags[f.flag])
+  const flagStr = REGEX_FLAGS.filter((f) => state.flags[f.flag])
     .map((f) => f.flag)
     .join("");
 
   const result = React.useMemo(
-    () => runRegex(pattern, flagStr, text),
-    [pattern, flagStr, text],
+    () => runRegex(state.pattern, flagStr, state.text),
+    [state.pattern, flagStr, state.text],
   );
 
   function loadSample() {
-    setPattern(REGEX_SAMPLE.pattern);
-    setText(REGEX_SAMPLE.text);
-    setFlags({ g: true });
+    setState((current) => ({
+      ...current,
+      pattern: REGEX_SAMPLE.pattern,
+      text: REGEX_SAMPLE.text,
+      flags: { g: true },
+    }));
   }
 
   return (
@@ -78,8 +84,8 @@ export default function RegexTester() {
         >
           <span className="font-mono text-base text-faint">/</span>
           <input
-            value={pattern}
-            onChange={(e) => setPattern(e.target.value)}
+            value={state.pattern}
+            onChange={(e) => setState((current) => ({ ...current, pattern: e.target.value }))}
             spellCheck={false}
             autoComplete="off"
             placeholder="输入正则表达式…"
@@ -90,13 +96,18 @@ export default function RegexTester() {
 
         <div className="flex flex-wrap items-center gap-1.5">
           {REGEX_FLAGS.map((f) => {
-            const active = !!flags[f.flag];
+            const active = !!state.flags[f.flag];
             return (
               <button
                 key={f.flag}
                 type="button"
                 title={f.label}
-                onClick={() => setFlags((s) => ({ ...s, [f.flag]: !s[f.flag] }))}
+                onClick={() =>
+                  setState((current) => ({
+                    ...current,
+                    flags: { ...current.flags, [f.flag]: !current.flags[f.flag] },
+                  }))
+                }
                 className={cn(
                   "inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-xs transition-colors",
                   active
@@ -109,7 +120,7 @@ export default function RegexTester() {
             );
           })}
           <div className="ml-auto flex items-center gap-2">
-            {pattern &&
+            {state.pattern &&
               (result.ok ? (
                 <StatusBadge tone={result.matches.length ? "valid" : "muted"} icon={false}>
                   {result.matches.length} 处匹配
@@ -133,15 +144,15 @@ export default function RegexTester() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setText("")}
-              disabled={!text}
+              onClick={() => setState((current) => ({ ...current, text: "" }))}
+              disabled={!state.text}
             >
               {zh.common.clear}
             </Button>
           </PanelHeader>
           <CodeTextarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
+            value={state.text}
+            onChange={(e) => setState((current) => ({ ...current, text: e.target.value }))}
             placeholder="粘贴用于匹配的文本…"
           />
         </Panel>
@@ -149,7 +160,7 @@ export default function RegexTester() {
         <Panel className={PANEL_H}>
           <PanelHeader label="高亮预览" />
           <div className="flex-1 overflow-auto whitespace-pre-wrap break-words px-4 py-3.5 font-mono text-[13px] leading-[1.7]">
-            <Highlighted text={text} matches={result.matches} />
+            <Highlighted text={state.text} matches={result.matches} />
           </div>
         </Panel>
       </div>

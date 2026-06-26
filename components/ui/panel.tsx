@@ -50,10 +50,15 @@ export function PanelHeader({
 export const CodeTextarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
->(function CodeTextarea({ className, ...props }, ref) {
+>(function CodeTextarea({ className, id, name, ...props }, ref) {
+  const reactId = React.useId();
+  const fieldId = id ?? `code-input-${reactId.replace(/:/g, "")}`;
+
   return (
     <textarea
       ref={ref}
+      id={fieldId}
+      name={name ?? fieldId}
       spellCheck={false}
       autoComplete="off"
       autoCorrect="off"

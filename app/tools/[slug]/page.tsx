@@ -5,9 +5,10 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 
 import { CATEGORIES, TOOLS, getTool } from "@/lib/registry";
 import { zh } from "@/lib/i18n/zh";
+import { ToolActivity } from "@/components/tools/tool-activity";
 
 // slug → 工具组件 的映射。
-// 为了可靠性，这里直接静态导入全部 8 个（实现都很小），只有本路由会打包它们；
+// 为了可靠性，这里直接静态导入全部工具（实现都很小），只有本路由会打包它们；
 // 首页与侧边栏仅用 registry 元数据，保持轻量。
 import JsonFormatter from "@/components/tools/json-formatter";
 import YamlTool from "@/components/tools/yaml-tool";
@@ -17,6 +18,18 @@ import UrlCodec from "@/components/tools/url-codec";
 import JwtDecoder from "@/components/tools/jwt-decoder";
 import CronTool from "@/components/tools/cron-tool";
 import TimestampTool from "@/components/tools/timestamp-tool";
+import UuidGenerator from "@/components/tools/uuid-generator";
+import HashTool from "@/components/tools/hash-tool";
+import DiffTool from "@/components/tools/diff-tool";
+import ColorTool from "@/components/tools/color-tool";
+import HtmlEscapeTool from "@/components/tools/html-escape-tool";
+import JsonPathTool from "@/components/tools/json-path-tool";
+import PasswordTool from "@/components/tools/password-tool";
+import MarkdownPreview from "@/components/tools/markdown-preview";
+import QrTool from "@/components/tools/qr-tool";
+import SqlFormatter from "@/components/tools/sql-formatter";
+import CurlConverter from "@/components/tools/curl-converter";
+import HeadersParser from "@/components/tools/headers-parser";
 
 const TOOL_UI: Record<string, React.ComponentType> = {
   "json-format": JsonFormatter,
@@ -27,6 +40,18 @@ const TOOL_UI: Record<string, React.ComponentType> = {
   jwt: JwtDecoder,
   cron: CronTool,
   timestamp: TimestampTool,
+  uuid: UuidGenerator,
+  hash: HashTool,
+  diff: DiffTool,
+  color: ColorTool,
+  "html-escape": HtmlEscapeTool,
+  "json-path": JsonPathTool,
+  password: PasswordTool,
+  markdown: MarkdownPreview,
+  qr: QrTool,
+  sql: SqlFormatter,
+  curl: CurlConverter,
+  headers: HeadersParser,
 };
 
 type Params = Promise<{ slug: string }>;
@@ -78,11 +103,18 @@ export default async function ToolPage({ params }: { params: Params }) {
           <h1 className="text-2xl font-semibold tracking-tight text-fg">{tool.name}</h1>
           <p className="mt-1 text-[15px] text-muted">{tool.tagline}</p>
         </div>
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-muted sm:inline-flex">
-          <ShieldCheck className="size-3.5 text-success" />
-          {zh.nav.privacy}
-        </span>
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <ToolActivity slug={slug} />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-muted">
+            <ShieldCheck className="size-3.5 text-success" />
+            {zh.nav.privacy}
+          </span>
+        </div>
       </header>
+
+      <div className="mb-4 flex justify-end sm:hidden">
+        <ToolActivity slug={slug} />
+      </div>
 
       {/* 工具主体（客户端组件） */}
       <ToolComponent />

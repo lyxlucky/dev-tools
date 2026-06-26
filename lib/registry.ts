@@ -7,6 +7,18 @@ import {
   Link2,
   KeyRound,
   Clock,
+  Fingerprint,
+  Hash,
+  GitCompare,
+  Palette,
+  CodeXml,
+  Route,
+  Shield,
+  FileText,
+  QrCode,
+  Database,
+  TerminalSquare,
+  ListTree,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,7 +29,7 @@ import {
  * slug → 组件 的映射在 app/tools/[slug]/page.tsx 里完成。
  */
 
-export type ToolCategoryId = "transform" | "encode" | "time";
+export type ToolCategoryId = "transform" | "encode" | "security" | "network" | "time";
 
 export interface ToolCategory {
   id: ToolCategoryId;
@@ -37,6 +49,8 @@ export interface ToolMeta {
 export const CATEGORIES: ToolCategory[] = [
   { id: "transform", name: "格式化 / 校验" },
   { id: "encode", name: "编码 / 解码" },
+  { id: "security", name: "安全 / 生成" },
+  { id: "network", name: "网络 / 调试" },
   { id: "time", name: "时间" },
 ];
 
@@ -66,12 +80,92 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["regex", "regexp", "正则", "正则表达式", "match", "匹配", "测试", "pattern"],
   },
   {
+    slug: "diff",
+    name: "文本 Diff",
+    tagline: "左右文本行级对比，快速定位新增与删除",
+    category: "transform",
+    icon: GitCompare,
+    keywords: ["diff", "compare", "对比", "比较", "文本", "差异", "变更"],
+  },
+  {
+    slug: "json-path",
+    name: "JSON Path 查询",
+    tagline: "用路径表达式提取 JSON 局部数据",
+    category: "transform",
+    icon: Route,
+    keywords: ["jsonpath", "json path", "json", "路径", "查询", "提取", "extract"],
+  },
+  {
+    slug: "markdown",
+    name: "Markdown 预览",
+    tagline: "实时预览 Markdown，并复制渲染后的 HTML",
+    category: "transform",
+    icon: FileText,
+    keywords: ["markdown", "md", "预览", "preview", "html", "渲染"],
+  },
+  {
+    slug: "sql",
+    name: "SQL 格式化",
+    tagline: "SQL 美化、压缩与关键字大写",
+    category: "transform",
+    icon: Database,
+    keywords: ["sql", "format", "格式化", "美化", "压缩", "query", "数据库"],
+  },
+  {
     slug: "base64",
     name: "Base64 编解码",
     tagline: "文本与 Base64 互转，UTF-8 安全",
     category: "encode",
     icon: Binary,
     keywords: ["base64", "编码", "解码", "encode", "decode", "b64"],
+  },
+  {
+    slug: "html-escape",
+    name: "HTML 转义",
+    tagline: "HTML 实体转义与反转义",
+    category: "encode",
+    icon: CodeXml,
+    keywords: ["html", "escape", "unescape", "entity", "实体", "转义", "反转义"],
+  },
+  {
+    slug: "color",
+    name: "颜色转换",
+    tagline: "HEX / RGB / HSL 互转，并检查对比度",
+    category: "encode",
+    icon: Palette,
+    keywords: ["color", "颜色", "hex", "rgb", "hsl", "contrast", "对比度"],
+  },
+  {
+    slug: "hash",
+    name: "Hash / HMAC",
+    tagline: "计算 MD5、SHA 系列摘要与 HMAC-SHA256",
+    category: "encode",
+    icon: Hash,
+    keywords: ["hash", "md5", "sha", "sha256", "sha512", "hmac", "摘要", "签名"],
+  },
+  {
+    slug: "uuid",
+    name: "UUID / ULID",
+    tagline: "生成 UUID v4 与按时间排序的 ULID，支持批量复制",
+    category: "encode",
+    icon: Fingerprint,
+    keywords: ["uuid", "ulid", "id", "唯一", "标识符", "生成", "random"],
+  },
+  {
+    slug: "password",
+    name: "密码生成器",
+    tagline: "生成随机密码，并估算熵值强度",
+    category: "security",
+    icon: Shield,
+    keywords: ["password", "密码", "随机", "生成", "security", "entropy", "强度"],
+  },
+  {
+    slug: "qr",
+    name: "QR Code",
+    tagline: "把 URL 或文本生成可复制的 SVG 二维码",
+    category: "security",
+    icon: QrCode,
+    keywords: ["qr", "qrcode", "二维码", "svg", "url", "生成"],
   },
   {
     slug: "url",
@@ -88,6 +182,22 @@ export const TOOLS: ToolMeta[] = [
     category: "encode",
     icon: KeyRound,
     keywords: ["jwt", "token", "令牌", "解码", "decode", "header", "payload", "claims"],
+  },
+  {
+    slug: "curl",
+    name: "Curl 转换",
+    tagline: "把 curl 命令转换为 fetch、axios 与 Python requests",
+    category: "network",
+    icon: TerminalSquare,
+    keywords: ["curl", "fetch", "axios", "python", "requests", "转换", "http"],
+  },
+  {
+    slug: "headers",
+    name: "HTTP Header 解析",
+    tagline: "解析请求 / 响应头，识别缓存、CORS 与安全头",
+    category: "network",
+    icon: ListTree,
+    keywords: ["headers", "http", "header", "请求头", "响应头", "cors", "cache", "缓存"],
   },
   {
     slug: "cron",

@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { processJson, JSON_SAMPLE } from "@/lib/tools/json";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import {
   Panel,
   PanelHeader,
@@ -19,15 +20,22 @@ import { zh } from "@/lib/i18n/zh";
 const PANEL_H = "h-[clamp(320px,52vh,560px)]";
 
 export default function JsonFormatter() {
-  const [input, setInput] = React.useState("");
-  const [mode, setMode] = React.useState<"format" | "minify">("format");
-  const [indent, setIndent] = React.useState<"2" | "4" | "tab">("2");
+  const [state, setState] = useLocalStorageState("devkit:tool-state:json-format", {
+    input: "",
+    mode: "format" as "format" | "minify",
+    indent: "2" as "2" | "4" | "tab",
+  });
 
   const result = React.useMemo(
-    () => processJson(input, mode, indent === "tab" ? "\t" : Number(indent)),
-    [input, mode, indent],
+    () =>
+      processJson(
+        state.input,
+        state.mode,
+        state.indent === "tab" ? "\t" : Number(state.indent),
+      ),
+    [state.input, state.mode, state.indent],
   );
-  const hasInput = input.trim().length > 0;
+  const hasInput = state.input.trim().length > 0;
 
   return (
     <div className="space-y-3">
@@ -37,10 +45,10 @@ export default function JsonFormatter() {
             { label: "格式化", value: "format" },
             { label: "压缩", value: "minify" },
           ]}
-          value={mode}
-          onChange={setMode}
+          value={state.mode}
+          onChange={(mode) => setState((current) => ({ ...current, mode }))}
         />
-        {mode === "format" && (
+        {state.mode === "format" && (
           <Segmented
             size="sm"
             options={[
@@ -48,18 +56,22 @@ export default function JsonFormatter() {
               { label: "4 空格", value: "4" },
               { label: "Tab", value: "tab" },
             ]}
-            value={indent}
-            onChange={setIndent}
+            value={state.indent}
+            onChange={(indent) => setState((current) => ({ ...current, indent }))}
           />
         )}
         <div className="ml-auto flex items-center gap-1">
-          <Button size="sm" variant="ghost" onClick={() => setInput(JSON_SAMPLE)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setState((current) => ({ ...current, input: JSON_SAMPLE }))}
+          >
             {zh.common.sample}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setInput("")}
+            onClick={() => setState((current) => ({ ...current, input: "" }))}
             disabled={!hasInput}
           >
             {zh.common.clear}
@@ -71,8 +83,8 @@ export default function JsonFormatter() {
         <Panel className={PANEL_H}>
           <PanelHeader label={zh.common.input} />
           <CodeTextarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
+            value={state.input}
+            onChange={(e) => setState((current) => ({ ...current, input: e.target.value }))}
             placeholder={'粘贴 JSON…\n例如 {"hello": "world"}'}
           />
         </Panel>

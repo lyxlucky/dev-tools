@@ -6,6 +6,8 @@ import { Command } from "cmdk";
 import { Search } from "lucide-react";
 
 import { groupedTools } from "@/lib/registry";
+import { getTool } from "@/lib/registry";
+import { useToolUsage } from "@/lib/hooks/use-tool-usage";
 import { zh } from "@/lib/i18n/zh";
 
 export function CommandPalette({
@@ -17,6 +19,16 @@ export function CommandPalette({
 }) {
   const router = useRouter();
   const groups = groupedTools();
+  const { recent, favorites } = useToolUsage();
+  const quickGroups = [
+    { label: "收藏", slugs: favorites },
+    { label: "最近使用", slugs: recent },
+  ]
+    .map((group) => ({
+      label: group.label,
+      tools: group.slugs.map((slug) => getTool(slug)).filter((tool) => !!tool),
+    }))
+    .filter((group) => group.tools.length > 0);
 
   React.useEffect(() => {
     if (!open) return;
@@ -73,6 +85,34 @@ export function CommandPalette({
           <Command.Empty className="py-12 text-center text-sm text-faint">
             {zh.nav.noResult}
           </Command.Empty>
+
+          {quickGroups.map(({ label, tools }) => (
+            <Command.Group
+              key={label}
+              heading={label}
+              className="mb-1 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-faint"
+            >
+              {tools.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <Command.Item
+                    key={`${label}-${t.slug}`}
+                    value={`${label} ${t.name} ${t.keywords.join(" ")}`}
+                    onSelect={() => go(t.slug)}
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-fg data-[selected=true]:bg-surface-2"
+                  >
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface-2 text-muted">
+                      <Icon className="size-4" strokeWidth={1.7} />
+                    </span>
+                    <span className="font-medium">{t.name}</span>
+                    <span className="ml-auto hidden truncate text-xs text-faint sm:block">
+                      {t.tagline}
+                    </span>
+                  </Command.Item>
+                );
+              })}
+            </Command.Group>
+          ))}
 
           {groups.map(({ category, tools }) => (
             <Command.Group

@@ -9,6 +9,7 @@ import {
   JSON_FOR_YAML_SAMPLE,
   type YamlDirection,
 } from "@/lib/tools/yaml";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import {
   Panel,
   PanelHeader,
@@ -25,17 +26,22 @@ import { zh } from "@/lib/i18n/zh";
 const PANEL_H = "h-[clamp(320px,52vh,560px)]";
 
 export default function YamlTool() {
-  const [input, setInput] = React.useState("");
-  const [dir, setDir] = React.useState<YamlDirection>("yaml2json");
+  const [state, setState] = useLocalStorageState("devkit:tool-state:yaml", {
+    input: "",
+    dir: "yaml2json" as YamlDirection,
+  });
 
-  const result = React.useMemo(() => convertYaml(input, dir), [input, dir]);
-  const hasInput = input.trim().length > 0;
+  const result = React.useMemo(() => convertYaml(state.input, state.dir), [state.input, state.dir]);
+  const hasInput = state.input.trim().length > 0;
 
-  const fromLabel = dir === "yaml2json" ? "YAML" : "JSON";
-  const toLabel = dir === "yaml2json" ? "JSON" : "YAML";
+  const fromLabel = state.dir === "yaml2json" ? "YAML" : "JSON";
+  const toLabel = state.dir === "yaml2json" ? "JSON" : "YAML";
 
   function loadSample() {
-    setInput(dir === "yaml2json" ? YAML_SAMPLE : JSON_FOR_YAML_SAMPLE);
+    setState((current) => ({
+      ...current,
+      input: state.dir === "yaml2json" ? YAML_SAMPLE : JSON_FOR_YAML_SAMPLE,
+    }));
   }
 
   return (
@@ -46,13 +52,18 @@ export default function YamlTool() {
             { label: "YAML → JSON", value: "yaml2json" },
             { label: "JSON → YAML", value: "json2yaml" },
           ]}
-          value={dir}
-          onChange={setDir}
+          value={state.dir}
+          onChange={(dir) => setState((current) => ({ ...current, dir }))}
         />
         <Button
           size="sm"
           variant="ghost"
-          onClick={() => setDir(dir === "yaml2json" ? "json2yaml" : "yaml2json")}
+          onClick={() =>
+            setState((current) => ({
+              ...current,
+              dir: current.dir === "yaml2json" ? "json2yaml" : "yaml2json",
+            }))
+          }
           aria-label={zh.common.swap}
         >
           <ArrowLeftRight className="size-4" />
@@ -64,7 +75,7 @@ export default function YamlTool() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setInput("")}
+            onClick={() => setState((current) => ({ ...current, input: "" }))}
             disabled={!hasInput}
           >
             {zh.common.clear}
@@ -76,8 +87,8 @@ export default function YamlTool() {
         <Panel className={PANEL_H}>
           <PanelHeader label={`${zh.common.input} · ${fromLabel}`} />
           <CodeTextarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
+            value={state.input}
+            onChange={(e) => setState((current) => ({ ...current, input: e.target.value }))}
             placeholder={`粘贴 ${fromLabel}…`}
           />
         </Panel>

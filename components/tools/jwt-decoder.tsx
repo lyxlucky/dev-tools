@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { decodeJwt, TIME_CLAIMS, JWT_SAMPLE } from "@/lib/tools/jwt";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { Panel, PanelHeader, CodeTextarea, CodeOutput } from "@/components/ui/panel";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ const SEG_COLOR = ["text-accent", "text-warning", "text-faint"];
 const SEG_NAME = ["Header", "Payload", "Signature"];
 
 export default function JwtDecoder() {
-  const [input, setInput] = React.useState("");
+  const [input, setInput] = useLocalStorageState("devkit:tool-state:jwt", "");
   const [now, setNow] = React.useState<number | null>(null);
   React.useEffect(() => setNow(Date.now()), []);
 

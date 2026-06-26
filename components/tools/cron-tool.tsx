@@ -9,6 +9,7 @@ import {
   CRON_PRESETS,
   CRON_FIELDS,
 } from "@/lib/tools/cron";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { StatusBadge, Callout } from "@/components/ui/feedback";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ function fmt(d: Date): string {
 }
 
 export default function CronTool() {
-  const [expr, setExpr] = React.useState("");
+  const [expr, setExpr] = useLocalStorageState("devkit:tool-state:cron", "");
   const [runs, setRuns] = React.useState<Date[]>([]);
   const [mounted, setMounted] = React.useState(false);
 

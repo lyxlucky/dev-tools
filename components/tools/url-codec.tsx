@@ -9,6 +9,7 @@ import {
   URL_ENCODE_SAMPLE,
   URL_QUERY_SAMPLE,
 } from "@/lib/tools/url";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import {
   Panel,
   PanelHeader,
@@ -26,16 +27,21 @@ type Mode = "encode" | "decode" | "params";
 const PANEL_H = "h-[clamp(300px,46vh,520px)]";
 
 export default function UrlCodec() {
-  const [input, setInput] = React.useState("");
-  const [mode, setMode] = React.useState<Mode>("encode");
+  const [state, setState] = useLocalStorageState("devkit:tool-state:url", {
+    input: "",
+    mode: "encode" as Mode,
+  });
 
-  const encoded = React.useMemo(() => encodeUrl(input), [input]);
-  const decoded = React.useMemo(() => decodeUrl(input), [input]);
-  const params = React.useMemo(() => parseQuery(input), [input]);
-  const hasInput = input.trim().length > 0;
+  const encoded = React.useMemo(() => encodeUrl(state.input), [state.input]);
+  const decoded = React.useMemo(() => decodeUrl(state.input), [state.input]);
+  const params = React.useMemo(() => parseQuery(state.input), [state.input]);
+  const hasInput = state.input.trim().length > 0;
 
   function loadSample() {
-    setInput(mode === "params" ? URL_QUERY_SAMPLE : URL_ENCODE_SAMPLE);
+    setState((current) => ({
+      ...current,
+      input: state.mode === "params" ? URL_QUERY_SAMPLE : URL_ENCODE_SAMPLE,
+    }));
   }
 
   return (
@@ -47,8 +53,8 @@ export default function UrlCodec() {
             { label: "解码", value: "decode" },
             { label: "参数解析", value: "params" },
           ]}
-          value={mode}
-          onChange={setMode}
+          value={state.mode}
+          onChange={(mode) => setState((current) => ({ ...current, mode }))}
         />
         <div className="ml-auto flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={loadSample}>
@@ -57,7 +63,7 @@ export default function UrlCodec() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setInput("")}
+            onClick={() => setState((current) => ({ ...current, input: "" }))}
             disabled={!hasInput}
           >
             {zh.common.clear}
@@ -69,16 +75,16 @@ export default function UrlCodec() {
         <Panel className={PANEL_H}>
           <PanelHeader label={zh.common.input} />
           <CodeTextarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
+            value={state.input}
+            onChange={(e) => setState((current) => ({ ...current, input: e.target.value }))}
             placeholder={
-              mode === "params" ? "粘贴完整 URL 或查询串…" : "输入内容或 URL…"
+              state.mode === "params" ? "粘贴完整 URL 或查询串…" : "输入内容或 URL…"
             }
             className="break-all"
           />
         </Panel>
 
-        {mode === "params" ? (
+        {state.mode === "params" ? (
           <Panel className={PANEL_H}>
             <PanelHeader label="查询参数">
               {hasInput && (
@@ -114,18 +120,18 @@ export default function UrlCodec() {
         ) : (
           <Panel className={PANEL_H}>
             <PanelHeader label={zh.common.output}>
-              {hasInput && mode === "decode" && !decoded.ok && (
+              {hasInput && state.mode === "decode" && !decoded.ok && (
                 <StatusBadge tone="invalid">{zh.common.invalid}</StatusBadge>
               )}
-              <CopyButton value={mode === "encode" ? encoded : decoded.output} />
+              <CopyButton value={state.mode === "encode" ? encoded : decoded.output} />
             </PanelHeader>
-            {mode === "decode" && decoded.error ? (
+            {state.mode === "decode" && decoded.error ? (
               <div className="p-3">
                 <Callout title="解码失败">{decoded.error}</Callout>
               </div>
             ) : (
               <CodeOutput
-                value={mode === "encode" ? encoded : decoded.output}
+                value={state.mode === "encode" ? encoded : decoded.output}
                 placeholder={zh.common.emptyInput}
                 className="break-all"
               />

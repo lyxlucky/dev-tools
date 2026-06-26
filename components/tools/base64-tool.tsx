@@ -8,6 +8,7 @@ import {
   BASE64_TEXT_SAMPLE,
   BASE64_DECODE_SAMPLE,
 } from "@/lib/tools/base64";
+import { useLocalStorageState } from "@/lib/hooks/use-local-storage-state";
 import {
   Panel,
   PanelHeader,
@@ -24,14 +25,16 @@ import { zh } from "@/lib/i18n/zh";
 const PANEL_H = "h-[clamp(300px,46vh,520px)]";
 
 export default function Base64Tool() {
-  const [input, setInput] = React.useState("");
-  const [mode, setMode] = React.useState<"encode" | "decode">("encode");
+  const [state, setState] = useLocalStorageState("devkit:tool-state:base64", {
+    input: "",
+    mode: "encode" as "encode" | "decode",
+  });
 
   const result = React.useMemo(() => {
-    if (mode === "encode") return { ok: true, output: encodeBase64(input) };
-    return decodeBase64(input);
-  }, [input, mode]);
-  const hasInput = input.trim().length > 0;
+    if (state.mode === "encode") return { ok: true, output: encodeBase64(state.input) };
+    return decodeBase64(state.input);
+  }, [state.input, state.mode]);
+  const hasInput = state.input.trim().length > 0;
 
   return (
     <div className="space-y-3">
@@ -41,15 +44,18 @@ export default function Base64Tool() {
             { label: "文本 → Base64", value: "encode" },
             { label: "Base64 → 文本", value: "decode" },
           ]}
-          value={mode}
-          onChange={setMode}
+          value={state.mode}
+          onChange={(mode) => setState((current) => ({ ...current, mode }))}
         />
         <div className="ml-auto flex items-center gap-1">
           <Button
             size="sm"
             variant="ghost"
             onClick={() =>
-              setInput(mode === "encode" ? BASE64_TEXT_SAMPLE : BASE64_DECODE_SAMPLE)
+              setState((current) => ({
+                ...current,
+                input: state.mode === "encode" ? BASE64_TEXT_SAMPLE : BASE64_DECODE_SAMPLE,
+              }))
             }
           >
             {zh.common.sample}
@@ -57,7 +63,7 @@ export default function Base64Tool() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setInput("")}
+            onClick={() => setState((current) => ({ ...current, input: "" }))}
             disabled={!hasInput}
           >
             {zh.common.clear}
@@ -69,15 +75,15 @@ export default function Base64Tool() {
         <Panel className={PANEL_H}>
           <PanelHeader label={zh.common.input} />
           <CodeTextarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={mode === "encode" ? "输入文本…" : "粘贴 Base64…"}
+            value={state.input}
+            onChange={(e) => setState((current) => ({ ...current, input: e.target.value }))}
+            placeholder={state.mode === "encode" ? "输入文本…" : "粘贴 Base64…"}
           />
         </Panel>
 
         <Panel className={PANEL_H}>
           <PanelHeader label={zh.common.output}>
-            {hasInput && mode === "decode" && !result.ok && (
+            {hasInput && state.mode === "decode" && !result.ok && (
               <StatusBadge tone="invalid">{zh.common.invalid}</StatusBadge>
             )}
             <CopyButton value={result.output} />

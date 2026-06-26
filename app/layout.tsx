@@ -1,24 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
 import { ThemeProvider } from "@/components/shell/theme-provider";
 import { AppShell } from "@/components/shell/app-shell";
+import { FontProvider } from "@/components/shell/font-provider";
 import { zh } from "@/lib/i18n/zh";
-
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-sans",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -41,10 +27,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="zh-CN" suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         <ThemeProvider>
-          <AppShell>{children}</AppShell>
+          <FontProvider>
+            <AppShell>{children}</AppShell>
+          </FontProvider>
         </ThemeProvider>
       </body>
     </html>

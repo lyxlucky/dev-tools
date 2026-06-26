@@ -1,6 +1,6 @@
 # DevKit
 
-开发者的日常工具集 —— 一套**纯客户端**的在线开发者工具：JSON 格式化、YAML 校验 / 转换、正则测试、Cron 解析、Base64 / URL / JWT 编解码、时间戳转换。
+开发者的日常工具集 —— 一套**纯客户端**的在线开发者工具：JSON 格式化、YAML 校验 / 转换、正则测试、文本 Diff、JSON Path、Markdown 预览、SQL 格式化、Cron 解析、Base64 / URL / HTML / JWT 编解码、颜色转换、Hash / HMAC、UUID / ULID、密码生成、QR Code、Curl 转换、HTTP Header 解析、时间戳转换。
 
 所有处理都在浏览器本地完成，**输入内容不会离开你的设备**。
 
@@ -42,7 +42,7 @@ app/
 components/
   shell/                  侧边栏、头部、命令面板、主题
   ui/                     手写基础件（按钮、面板、徽章…）
-  tools/                  8 个工具组件
+  tools/                  工具组件
 lib/
   registry.ts             Tool Registry
   i18n/zh.ts              中文文案字典
